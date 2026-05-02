@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kejujuran atau Cabaran - iOS 26 Sky Blue Edition</title>
+    <style>
+        :root {
+            --sky-blue: #87CEEB;
+            --deep-blue: #007AFF;
+            --glass-bg: rgba(255, 255, 255, 0.2);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            /* Bouncy Spring Physics */
+            --ios-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+        }
+
+        body {
+            /* Latar belakang gradien biru langit yang segar */
+            background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 45%, #81D4FA 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: #1d1d1f;
+        }
+
+        /* Ambient Blue Blobs untuk efek kedalaman kaca */
+        .ambient-blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: var(--deep-blue);
+            filter: blur(130px);
+            opacity: 0.15;
+            border-radius: 50%;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 400px;
+            /* ULTIMATE SKY BLUE GLASS */
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(40px) saturate(200%);
+            -webkit-backdrop-filter: blur(40px) saturate(200%);
+            border-radius: 54px;
+            border: 1.5px solid var(--glass-border);
+            padding: 45px 24px;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 122, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 35px;
+            color: var(--deep-blue);
+            letter-spacing: -0.8px;
+            text-shadow: 0 2px 10px rgba(255,255,255,0.5);
+        }
+
+        /* Wheel Styling */
+        .wheel-container {
+            position: relative;
+            width: 270px;
+            height: 270px;
+            margin: 0 auto 35px;
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #ffffff;
+            position: relative;
+            transition: transform 5s var(--ios-spring);
+            overflow: hidden;
+            /* Roda Biru Langit & Putih */
+            background: conic-gradient(
+                var(--sky-blue) 0deg 180deg,
+                #FFFFFF 180deg 360deg
+            );
+            box-shadow: 0 15px 40px rgba(0, 122, 255, 0.15);
+        }
+
+        .wheel-label {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .label-kejujuran { color: #ffffff; transform: rotate(90deg) translateY(-60px); text-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .label-cabaran { color: var(--deep-blue); transform: rotate(270deg) translateY(-60px); }
+
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 18px solid transparent;
+            border-right: 18px solid transparent;
+            border-top: 30px solid var(--deep-blue);
+            z-index: 10;
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.1));
+        }
+
+        /* Result Display: Bouncy Animation */
+        #result-display {
+            min-height: 160px;
+            margin-top: 25px;
+            padding: 24px;
+            border-radius: 35px;
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.6) translateY(50px);
+            transition: all 0.2s ease-in;
+        }
+
+        #result-display.show {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            transition: 
+                opacity 0.6s ease-out,
+                transform 0.8s var(--ios-spring);
+        }
+
+        #type-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 18px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+            transform: scale(0);
+            transition: transform 0.6s var(--ios-spring) 0.3s;
+        }
+
+        #result-display.show #type-badge {
+            transform: scale(1);
+        }
+
+        #question-text {
+            font-size: 16px;
+            line-height: 1.6;
+            font-weight: 600;
+            color: #1c1c1e;
+            opacity: 0;
+            transition: opacity 0.5s ease-out 0.5s;
+        }
+
+        #result-display.show #question-text {
+            opacity: 1;
+        }
+
+        /* Premium Blue Button */
+        button {
+            margin-top: 35px;
+            width: 100%;
+            padding: 20px;
+            border-radius: 28px;
+            border: none;
+            background: var(--deep-blue);
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.4s var(--ios-spring);
+            box-shadow: 0 10px 25px rgba(0, 122, 255, 0.3);
+        }
+
+        button:active {
+            transform: scale(0.94);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            background: #a2adb8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-blob" style="top: -100px; left: -100px;"></div>
+    <div class="ambient-blob" style="bottom: -100px; right: -200px; background: #B2EBF2;"></div>
+
+    <div class="container">
+        <h1>Truth or Dare</h1>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div id="wheel">
+                <div class="wheel-label label-kejujuran">KEJUJURAN</div>
+                <div class="wheel-label label-cabaran">CABARAN</div>
+            </div>
+        </div>
+
+        <div id="result-display">
+            <div id="type-badge"></div>
+            <p id="question-text">Tap Spin to Play</p>
+        </div>
+
+        <button id="spin-btn" onclick="spinWheel()">SPIN THE WHEEL</button>
+    </div>
+
+    <script>
+        const kejujuran = [
+            "Apakah perkara paling memalukan yang pernah anda lakukan di hadapan sahabat baik anda?",
+            "Apakah perkara paling pelik yang pernah anda makan?",
+            "Apakah ketakutan terbesar anda yang tidak pernah anda beritahu sesiapa pun?",
+            "Apakah perkara paling lucu yang berlaku kepada anda baru-baru ini?",
+            "Apakah perkara paling buruk yang pernah anda katakan kepada seseorang?",
+            "Bilakah kali terakhir anda menangis, dan mengapa?",
+            "Apakah mimpi paling pelik yang pernah anda alami?",
+            "Apakah saat paling memalukan anda yang masih membuatkan anda rasa ngeri?",
+            "Apakah perkara paling bodoh yang pernah anda lakukan untuk menarik perhatian seseorang?",
+            "Apakah kesilapan terbesar anda yang anda pelajari?",
+            "Apakah lagu kegemaran anda, dan mengapa ia begitu bermakna bagi anda?",
+            "Apakah perkara paling pelik yang pernah anda percayai semasa kecil?",
+            "Berapa lamakah anda tidak bercakap dengan sahabat baik anda?",
+            "Apakah pembohongan terbesar yang pernah anda katakan?",
+            "Apakah orang terakhir yang anda hantar mesej, dan apakah yang anda katakan?",
+            "Apakah perkara paling mengarut yang pernah anda lakukan dengan kertas tandas?",
+            "Apakah momen yang sentiasa membuatkan anda ketawa apabila anda memikirkannya?",
+            "Apakah filem seram paling menakutkan yang pernah anda tonton?",
+            "Apakah penyesalan terbesar anda zaman remaja?",
+            "Apakah selebriti pertama anda sukai, dan mengapa?",
+            "Jika anda hanya boleh menonton satu filem seumur hidup, apakah ia?",
+            "Apa sesuatu yang akan anda ubah tentang hidup anda?"
+        ];
+
+        const cabaran = [
+            "Cabar orang seterusnya menyiarkan sesuatu mengarut di media sosial.",
+            "Saya cabar anda menyanyi lagu kegemaran dengan suara lucu!",
+            "Cabar seseorang berlakon seperti haiwan boneka selama seminit.",
+            "Cabar anda keluar dari zon selesa & cuba tarian baru.",
+            "Cabar orang seterusnya menceritakan jenaka yang kelakar!",
+            "Cabar anda kongsi rahsia ketakutan terbesar anda.",
+            "Cabar
